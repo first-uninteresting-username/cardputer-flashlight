@@ -43,5 +43,10 @@
     check-json.enable = true;
     check-yaml.enable = true;
     alejandra.enable = true;
+    # No .clang-format file, so this uses the default LLVM style.
+    clang-format = {
+      enable = true;
+      types_or = ["c" "c++"];
+    };
   };
 }
