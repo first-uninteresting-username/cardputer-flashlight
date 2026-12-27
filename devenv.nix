@@ -1,13 +1,14 @@
 {pkgs, ...}: {
-  packages = [
-    pkgs.git
+  packages = with pkgs; [
+    git
     # FHS-wrapped, so the prebuilt toolchains PlatformIO downloads run on NixOS.
-    pkgs.platformio
+    platformio
     # The desktop emulator draws its window with SDL2.
-    pkgs.pkg-config
-    pkgs.SDL2
+    pkg-config
+    SDL2
     # Provides clangd, the C++ language server.
-    pkgs.clang-tools
+    clang-tools
+    yaml-language-server
   ];
 
   scripts = {
