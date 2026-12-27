@@ -11,3 +11,11 @@ devenv.local.yaml
 
 # Private design notes (design-exam skill)
 designs/
+
+# PlatformIO
+.pio/
+.toolchain/
+
+# clangd (regenerate with lsp-refresh)
+compile_commands.json
+.cache/clangd/

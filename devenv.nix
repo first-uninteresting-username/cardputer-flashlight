@@ -1,5 +1,31 @@
 {pkgs, ...}: {
-  packages = [pkgs.git];
+  packages = [
+    pkgs.git
+    # FHS-wrapped, so the prebuilt toolchains PlatformIO downloads run on NixOS.
+    pkgs.platformio
+    # The desktop emulator draws its window with SDL2.
+    pkgs.pkg-config
+    pkgs.SDL2
+    # Provides clangd, the C++ language server.
+    pkgs.clang-tools
+  ];
+
+  scripts = {
+    build = {
+      description = "Build the firmware";
+      exec = ''pio run -d "$DEVENV_ROOT" -e release "$@"'';
+    };
+    emu = {
+      description = "Build and open the desktop emulator";
+      exec = ''pio run -d "$DEVENV_ROOT" -e emulator -t exec "$@"'';
+    };
+    # clangd reads compile_commands.json. It describes the emulator build because
+    # upstream clang does not fully support the device's Xtensa CPU.
+    lsp-refresh = {
+      description = "Regenerate compile_commands.json for clangd";
+      exec = ''pio run -d "$DEVENV_ROOT" -e emulator -t compiledb "$@"'';
+    };
+  };
 
   git-hooks.hooks = {
     check-added-large-files.enable = true;
