@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cardputer flashlight</title>
+<meta name="description" content="Try the Cardputer flashlight firmware in your browser. Press G0 to toggle the light.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect y='2' width='16' height='12' rx='2' fill='%23e8622c'/><rect x='2' y='4' width='12' height='8' fill='white'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--wall:#16181b;--ink:#f1efe9;--soft:#b9b6ae;--orange:#ee6537}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--wall);color:var(--ink);font:17px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+h1{margin:0;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em}
+h2{margin:0 0 12px;font-size:26px;line-height:1.15}
+p{margin:0;max-width:60ch}
+
+.demo{min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;gap:28px;padding:clamp(20px,4vw,48px) max(5vw,16px)}
+header p{margin-top:10px;color:var(--soft)}
+
+.device{place-self:center;position:relative;width:min(100%,900px,max(300px,calc((100svh - 310px)*1.6)));margin-top:46px;container-type:inline-size}
+.device svg{display:block;width:100%;height:auto}
+canvas{position:absolute;left:25.92%;top:6.18%;width:27.75%;height:24.65%;background:#000;image-rendering:pixelated}
+@container (max-width:860px){canvas{image-rendering:auto}}
+.top{position:absolute;bottom:calc(100% - .5cqw);width:6.6%;height:2cqw;translate:-50% 0;border:0;padding:0;background:none;color:#fff;cursor:pointer;font:500 15px/1 Montserrat,system-ui,sans-serif}
+.top::before{content:"";position:absolute;inset:0;border-radius:.7cqw .7cqw 0 0;background:linear-gradient(90deg,#a9a9a9,#dedede 18% 82%,#a4a4a4);transition:transform .06s}
+.top::after{content:"";position:absolute;inset:-36px -14px 0}
+.top:active::before,.top.down::before{transform:translateY(1cqw)}
+.top span{position:absolute;left:50%;bottom:calc(100% + 8px);translate:-50% 0;white-space:nowrap}
+.top b{font-weight:800}
+#g0{left:73.6%}#rst{left:17.4%}
+#g0 b{color:#ff8a60}
+
+.status{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;color:var(--soft)}
+.status strong{color:var(--ink)}
+kbd{padding:1px 7px;border:1px solid #777;border-radius:5px;background:#000a;font:600 14px/1.4 system-ui,sans-serif;color:var(--ink)}
+
+.real{background:#dfe3e2;color:#161616;padding:clamp(32px,6vw,72px) max(5vw,16px)}
+.real>div{max-width:1120px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:32px 56px;align-items:center}
+.real img{display:block;width:100%;height:auto;border-radius:6px}
+.real ol{margin:0 0 20px;padding-left:1.3em}.real li{margin-bottom:8px}
+footer{padding:28px max(5vw,16px);color:var(--soft);font-size:15px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section class="demo">
+  <header>
+    <h1>Cardputer flashlight</h1>
+    <p>This is the real firmware, compiled for your browser. Press G0 on top of the device.</p>
+  </header>
+  <div class="device">
+    <button class="top" id="rst" type="button" aria-label="Reset"><span>Btn<b>Rst</b></span></button>
+    <button class="top" id="g0" type="button" aria-label="G0, toggle the flashlight" disabled><span>Btn<b>G0</b></span></button>
+    <svg viewBox="0 0 1200 760" aria-hidden="true" font-family="Montserrat,system-ui,sans-serif" fill="#161616">
+      <defs>
+        <linearGradient id="body" x2="0" y2="1"><stop stop-color="#d2d2d2"/><stop offset="1" stop-color="#c3c3c3"/></linearGradient>
+        <linearGradient id="slope" x2="0" y2="1"><stop stop-color="#b4b4b4"/><stop offset="1" stop-color="#cbcbcb"/></linearGradient>
+        <linearGradient id="key" x2="0" y2="1"><stop stop-color="#343434"/><stop offset=".3" stop-color="#1c1c1c"/><stop offset="1" stop-color="#0b0b0b"/></linearGradient>
+        <linearGradient id="steel" x2="1" y2="1"><stop stop-color="#f4f4f4"/><stop offset=".5" stop-color="#a5a5a5"/><stop offset="1" stop-color="#d8d8d8"/></linearGradient>
+        <g id="screw"><circle r="28" fill="#8c8c8c"/><circle r="26" fill="#c9c9c9"/><circle r="22" fill="url(#steel)" stroke="#777" stroke-width="1.5"/><path d="M0-12l10.4 6v12L0 12l-10.4-6V-6z" fill="#6d6d6d"/><path d="M0-12l10.4 6L0 0l-10.4-6z" fill="#4c4c4c"/></g>
+      </defs>
+      <!-- case -->
+      <path d="M38 6H1160Q1188 6 1188 34V262Q1188 274 1184 286V716Q1184 752 1148 752H52Q18 752 18 716V286Q10 274 10 262V34Q10 6 38 6Z" fill="#8f8f8f"/>
+      <path d="M38 0H1160Q1188 0 1188 28V258Q1188 272 1184 284V710Q1184 746 1148 746H52Q18 746 18 710V284Q10 272 10 258V28Q10 0 38 0Z" fill="url(#body)"/>
+      <path d="M38 1.5H1160Q1186 1.5 1186 28" fill="none" stroke="#efefef" stroke-width="3"/>
+      <path d="M11 252H252L280 268H690L718 252H818V268H1187L1184 292H18Z" fill="url(#slope)"/>
+      <path d="M11 252H252L280 268H690L718 252H818" fill="none" stroke="#e4e4e4" stroke-width="2"/>
+      <!-- name label -->
+      <path d="M42 16H266Q280 16 280 30V214Q280 228 266 228H234Q222 228 218 221Q208 203 190 203T162 221Q158 228 148 228H42Q30 228 30 216V28Q30 16 42 16Z" fill="#e6ebea" stroke="#a9adac" stroke-width="2"/>
+      <path d="M43 42V29H58M255 29H270V42M43 121V134H58M255 134H270V121" fill="none" stroke="#ee6537" stroke-width="6"/>
+      <text x="49" y="87" font-size="57" font-weight="700" textLength="210" lengthAdjust="spacingAndGlyphs">CARD</text>
+      <text x="50" y="119" font-size="31" textLength="207" lengthAdjust="spacingAndGlyphs">COMPUTER</text>
+      <text x="41" y="189" font-size="32">Mic</text>
+      <rect x="120" y="166" width="18" height="33" rx="9" fill="#4db3bd"/><path d="M113 188Q114 206 129 206T145 188M129 206V214M120 214H138" fill="none" stroke="#161616" stroke-width="3.5"/>
+      <text x="145" y="168" font-size="17">Data<tspan font-weight="700">G46</tspan></text><text x="194" y="188" font-size="17">Clk<tspan font-weight="700">G43</tspan></text>
+      <path d="M122 240L125 261M138 240L141 261" stroke="#1a1a1a" stroke-width="6" stroke-linecap="round"/>
+      <use href="#screw" x="190" y="244"/><use href="#screw" x="775" y="242"/>
+      <!-- screen glass -->
+      <rect x="300" y="35" width="356" height="212" rx="6" fill="#a2a2a2"/><rect x="303" y="38" width="350" height="206" rx="4" fill="#0a0b0c"/>
+      <!-- embossed logo -->
+      <g fill="none" stroke-width="9"><path id="m5" d="M686 108V38L714 80L742 38V108M795 38H760L757 68H776Q796 68 796 87T774 106Q762 106 754 98" stroke="#ededed" transform="translate(1.5 2)"/><path d="M686 108V38L714 80L742 38V108M795 38H760L757 68H776Q796 68 796 87T774 106Q762 106 754 98" stroke="#b5b5b5"/></g>
+      <!-- Stamp S3 module -->
+      <rect x="1140" y="78" width="39" height="128" rx="5" fill="#777"/><rect x="1144" y="82" width="38" height="120" rx="5" fill="url(#steel)"/><path d="M1147 98H1168M1147 124H1168M1147 160H1168M1147 186H1168" stroke="#333" stroke-width="5"/>
+      <path d="M836 12H1138L1154 28V252L1138 268H836L820 252V28Z" fill="#111"/>
+      <path d="M842 261H1130" stroke="#4a4a4a" stroke-width="7" stroke-dasharray="17 9"/>
+      <rect x="831" y="18" width="314" height="236" rx="9" fill="#f3f4f3"/>
+      <g transform="rotate(-90)">
+        <text x="-201" y="860" font-size="29" textLength="108" lengthAdjust="spacingAndGlyphs">STAMP</text>
+        <text x="-80" y="878" font-size="56" font-weight="800" fill="#d6331f" textLength="54" lengthAdjust="spacingAndGlyphs">S3</text>
+        <rect x="-199" y="866" width="32" height="30" rx="4" fill="#e0432b"/><path d="M-193 890A17 17 0 0 1 -175 872M-188 890A11 11 0 0 1 -175 878" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="-179" cy="887" r="3.5" fill="#fff"/>
+        <text x="-161" y="877" font-size="14" fill="#d6331f">ESP32</text><text x="-161" y="896" font-size="15" font-weight="800" fill="#2a65a8">S3FN8</text>
+        <text x="-103" y="899" font-size="18">3D-ANT</text><text x="-62" y="929" font-size="24" font-weight="600" fill="#1f86cf">M5</text>
+        <text x="-198" y="916" font-size="9.5" font-weight="600">Model: M5StampS3</text>
+        <rect x="-156" y="956" width="94" height="34" rx="17" fill="#143a34"/><circle cx="-79" cy="973" r="14" fill="#ee6537"/><text x="-79" y="980" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">0</text>
+        <text x="-150" y="980" font-size="20" font-weight="800" fill="#fff" textLength="50" lengthAdjust="spacingAndGlyphs">BTN</text>
+        <text x="-196" y="1059" font-size="29" font-weight="700" textLength="60" lengthAdjust="spacingAndGlyphs">USB</text>
+        <text x="-130" y="1044" font-size="12">D-:G19</text><text x="-130" y="1059" font-size="12">D+:G20</text>
+        <rect x="-197" y="1064" width="68" height="13" rx="6.5" fill="#ec3b8f"/><text x="-163" y="1074.5" font-size="9.5" font-weight="600" fill="#fff" text-anchor="middle">OTG/SERIAL</text>
+        <rect x="-160" y="1128" width="80" height="13" fill="#f6a5a8"/><text x="-120" y="1138.5" font-size="10" font-weight="600" text-anchor="middle">LCD.PORT</text>
+      </g>
+      <path d="M1012 60V196" stroke="#161616" stroke-width="2" stroke-dasharray="2 4"/>
+      <text x="903" y="212" font-size="11" font-weight="600">GPIO+ADC</text>
+      <g id="pins" font-weight="700" text-anchor="middle"></g>
+      <g id="keys"></g>
+    </svg>
+    <canvas id="screen" width="240" height="135" role="img" aria-label="Cardputer screen"></canvas>
+  </div>
+  <div class="status">
+    <strong id="state" role="status">Starting the firmware…</strong>
+    <span>Keyboard: <kbd>G</kbd> presses G0</span>
+  </div>
+</section>
+<section class="real">
+  <div>
+    <img src="before-after.jpg" width="1812" height="1290" loading="lazy" alt="The same dark corner before and after turning the flashlight on">
+    <div>
+      <h2>Put it on your Cardputer</h2>
+      <ol>
+        <li>Download the firmware from <a href="https://github.com/first-uninteresting-username/cardputer-flashlight/releases">releases</a>.</li>
+        <li>Copy it to your SD card.</li>
+        <li>Open it with <a href="https://github.com/bmorcelli/Launcher">Launcher</a>, the only supported way to install it.</li>
+      </ol>
+      <p>On the device, Rst takes you out of the flashlight. Here it restarts the demo.</p>
+    </div>
+  </div>
+</section>
+</main>
+<footer><a href="https://github.com/first-uninteresting-username/cardputer-flashlight">Source on GitHub</a>, GPL v3.0. This demo page is vibeslopped.</footer>
+<script type="module">
+const $ = id => document.getElementById(id);
+const WIDTH = 240, HEIGHT = 135, PRESS_MS = 80;
+
+// Artwork: positions are traced from M5Stack's top-down product photo.
+const text = (x, y, size, weight, fill, value) =>
+  `<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="middle">${value}</text>`;
+const INK = '#161616', BLUE = '#2a65a8', ORANGE = '#ee6537', GREEN = '#46b98a';
+const plate = (x, y, fill) => `<rect x="${x - 35}" y="${y}" width="70" height="50" fill="${fill}"/>`;
+const arrow = (x, y, turn) => `<path d="M-25 13L0-15L25 13Z" fill="${ORANGE}" transform="translate(${x} ${y + 26}) rotate(${turn})"/>`;
+const word = (label, fill, ink = INK) => (x, y) => plate(x, y, fill) + text(x, y + 32, 21, 600, ink, label);
+const char = (main, shift = '') => (x, y) =>
+  text(x, y + 36, 30, 600, INK, main) + (shift && text(x + 24, y + 25, 21, 600, BLUE, shift));
+const arrowKey = (main, shift, turn) => (x, y) => arrow(x, y, turn) + char(main, shift)(x, y);
+
+const rows = [
+  [(x, y) => `<path d="M${x - 35} ${y}h70v13l-70 17z" fill="${ORANGE}"/>` + text(x - 7, y + 17, 18, 700, '#fff', 'esc') + text(x + 2, y + 47, 24, 700, INK, '`') + text(x + 20, y + 42, 20, 700, BLUE, '~'),
+    ...['1!', '2@', '3#', '4$', '5%', '6^', '7&', '8*', '9(', '0)', '_-', '=+'].map(k => char(k[0], k[1].replace('&', '&amp;'))),
+    (x, y) => plate(x, y, '#181818') + `<path d="M${x - 35} ${y}h70v32z" fill="${ORANGE}"/><path d="M${x - 29} ${y + 34}l13-11v7h17v8h-17v7z" fill="#fff"/>` + text(x + 13, y + 16, 16, 700, '#fff', 'del')],
+  [word('tab', '#d3d5d5'), ...[...'QWERTYUIOP'].map(k => char(k)), char('[', '{'), char(']', '}'), char('\\', '|')],
+  [word('fn', ORANGE, '#fff'), word('Aa', BLUE, '#fff'), ...[...'ASDFGHJKL'].map(k => char(k)), arrowKey(';', ':', 0), char("'", '"'),
+    (x, y) => plate(x, y, '#181818') + text(x - 14, y + 18, 15, 700, '#fff', 'ok') + `<path d="M${x + 19} ${y + 16}v17h-22v7l-14-11 14-11v7h15v-9z" fill="#fff"/>`],
+  [word('ctrl', '#dfe2e2'), word('opt', GREEN), word('alt', '#d3d5d5'), ...[...'ZXCVBNM'].map(k => char(k)),
+    arrowKey(',', '&lt;', -90), arrowKey('.', '&gt;', 180), arrowKey('/', '?', 90),
+    (x, y) => `<path d="M${x - 20} ${y + 24}v11h40v-11" fill="none" stroke="${INK}" stroke-width="6"/>`],
+];
+$('keys').innerHTML = rows.map((row, r) => {
+  const y = 299 + r * 103;
+  return `<rect x="33" y="${y - 2}" width="1138" height="54" rx="7" fill="#a8a8a8"/><rect x="34" y="${y}" width="1136" height="50" rx="6" fill="#e6ebea"/>` +
+    row.map((label, c) => {
+      const x = 76 + c * 80.8;
+      return label(x + (c === 13 ? 0 : 4), y) +
+        `<rect x="${x - 31}" y="${y + 54}" width="62" height="42" rx="18" fill="#9d9d9d"/><rect x="${x - 28}" y="${y + 56}" width="56" height="37" rx="15" fill="url(#key)"/><path d="M${x - 15} ${y + 60}h30" stroke="#555" stroke-width="2" stroke-linecap="round"/>`;
+    }).join('');
+}).join('');
+
+const pin = (x, y, label, fill, ink = '#fff') =>
+  `<circle cx="${x}" cy="${y}" r="10" fill="${fill}"/><text x="${x}" y="${y + 4}" font-size="11" fill="${ink}">${label}</text>`;
+$('pins').innerHTML =
+  Array.from({ length: 10 }, (_, i) => pin(845 + i * 17.3, i % 2 ? 225 : 241, i + 1, '#1fbbe6', INK)).join('') +
+  [[1038, 208, 11, '#46b98a'], [1072, 208, 12, '#46b98a'], [1108, 208, 14, '#46b98a'], [1055, 238, '5V', '#d6331f', '#fff'], [1090, 240, 13, '#f2c230'], [1126, 240, 15, '#b5b5b5'], [1020, 238, 'G', '#2b2b2b', '#fff'],
+   [966, 52, 46, '#46b98a'], [984, 33, 43, '#6aa5e8'], [1002, 57, 42, '#c5cc3a'], [1019, 33, 44, '#6aa5e8'], [1037, 63, 41, '#c5cc3a'], [1055, 35, 'EN', '#a94bd0', '#fff'], [1072, 63, 40, '#c5cc3a'], [1090, 33, 0, ORANGE], [1110, 35, 39, '#c5cc3a'], [1133, 50, 'G', '#2b2b2b', '#fff']]
+    .map(([x, y, label, fill, ink = INK]) => pin(x, y, label, fill, ink)).join('') +
+  ['12 CS', '11 3V3', '10 SCK', '9 DAT', '8 RS', '7 RST', '6 GND', '5 BL'].map((t, i) =>
+    `<text x="1102" y="${92 + i * 13}" font-size="9.5" fill="${i % 2 ? '#c2362a' : BLUE}">${t}</text>`).join('');
+
+$('rst').onclick = () => location.reload();
+
+try {
+  const { default: createFirmware } = await import('./flashlight.js');
+  const firmware = await createFirmware();
+  const ctx = $('screen').getContext('2d');
+  const image = ctx.createImageData(WIDTH, HEIGHT);
+  let lit = null, releaseTimer;
+
+  // Hold the emulated pin briefly so the firmware's debounce sees the press.
+  const pressG0 = () => {
+    clearTimeout(releaseTimer);
+    firmware._web_set_g0(true);
+    $('g0').classList.add('down');
+    releaseTimer = setTimeout(() => {
+      firmware._web_set_g0(false);
+      $('g0').classList.remove('down');
+    }, PRESS_MS);
+  };
+
+  const frame = () => {
+    const at = firmware._web_tick();
+    // Re-read HEAPU8 every frame: it is replaced whenever WASM memory grows.
+    image.data.set(firmware.HEAPU8.subarray(at, at + image.data.length));
+    ctx.putImageData(image, 0, 0);
+    const nowLit = image.data[0] > 127; // The top-left pixel is never text.
+    if (nowLit !== lit) {
+      lit = nowLit;
+      $('state').textContent = lit ? 'Flashlight on' : 'Flashlight off';
+    }
+    requestAnimationFrame(frame);
+  };
+
+  firmware._web_setup();
+  $('g0').disabled = false;
+  $('g0').onclick = pressG0;
+  addEventListener('keydown', e => {
+    if (e.key.toLowerCase() === 'g' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) pressG0();
+  });
+  frame();
+} catch (error) {
+  console.error(error);
+  $('state').textContent = 'The firmware could not start in this browser.';
+}
+</script>
+</body>
+</html>

@@ -16,6 +16,9 @@ designs/
 .pio/
 .toolchain/
 
+# Web demo output
+web/dist/
+
 # clangd (regenerate with lsp-refresh)
 compile_commands.json
 .cache/clangd/

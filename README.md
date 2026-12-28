@@ -34,6 +34,8 @@ Command table:
 | ------------- | ------------------------------------------------------ |
 | `build`       | Build the firmware (`.pio/build/release/firmware.bin`) |
 | `emu`         | Build and open the desktop emulator                    |
+| `web-build`   | Build the web demo into `web/dist`                     |
+| `web`         | Build and serve the web demo on `localhost:8000`       |
 | `lsp-refresh` | Regenerate `compile_commands.json` for clangd          |
 
 ## Built with
@@ -46,6 +48,7 @@ Command table:
 
 - `AGENTS.md` is AI written
 - Entire dev setup is vibeslopped
+- The web demo (`web/` and its workflow) is vibeslopped
 
 ## Credits
 
