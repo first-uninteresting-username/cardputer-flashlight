@@ -12,7 +12,7 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - run: pipx install platformio==6.2.0
       - run: pio run -e release
       - run: mv .pio/build/release/firmware.bin "Flashlight-$GITHUB_REF_NAME.bin"
